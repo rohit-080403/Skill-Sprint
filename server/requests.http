@@ -1,0 +1,67 @@
+@base = http://localhost:5000/api/sprints
+
+### 1. List sprints
+GET {{base}}
+
+### 2. Create a sprint
+# @name create
+POST {{base}}
+Content-Type: application/json
+
+{
+  "title": "Learn MLflow",
+  "category": "ML",
+  "deadline": "2026-12-30"
+}
+
+### 3. Add a task
+# @name addTask
+POST {{base}}/{{create.response.body.$._id}}/tasks
+Content-Type: application/json
+
+{ "title": "Read the docs" }
+
+### 4. Toggle the task
+PATCH {{base}}/{{create.response.body.$._id}}/tasks/{{addTask.response.body.$.tasks[0]._id}}
+
+### 5. Filter: completed
+GET {{base}}?status=completed
+
+### 6. Filter: active
+GET {{base}}?status=active
+
+### 7. ERROR: bad title, no deadline
+POST {{base}}
+Content-Type: application/json
+
+{ "title": "ab" }
+
+### 8. ERROR: invalid id
+GET {{base}}/123
+
+### 9. ERROR: id not found
+GET {{base}}/000000000000000000000000
+
+### 10. ERROR: bad status filter
+GET {{base}}?status=nonsense
+
+### 11. ERROR: unknown route
+GET http://localhost:5000/api/nothing
+
+### 12. Delete the sprint
+DELETE {{base}}/{{create.response.body.$._id}}
+
+### 13. ERROR: bad date
+POST {{base}}
+Content-Type: application/json
+
+{ "title": "Learn MLflow", "deadline": "not-a-date" }
+
+### 14. ERROR: malformed JSON
+POST {{base}}
+Content-Type: application/json
+
+{ "title": "broken" }
+
+### 15. ERROR: no body at all
+POST {{base}}
